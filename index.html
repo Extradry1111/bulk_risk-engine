@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BULK - The Risk Engine</title>
+  <meta name="description" content="One Exchange. Infinite Markets. The most advanced risk engine in DeFi." />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #030305;
+      --bg-card: rgba(15, 15, 18, 0.6);
+      --accent: #E8E6D9;
+      --accent-dim: #8A8A90;
+      --gold: #D4AF37;
+      --border: rgba(255, 255, 255, 0.06);
+      --green: #7CB342;
+    }
+
+    * { box-sizing: border-box; outline: none; }
+    html, body { height: 100%; margin: 0; padding: 0; background: var(--bg); color: var(--accent); }
+    body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    
+    h1, h2, h3, .serif { font-family: 'Cinzel', serif; font-weight: 400; letter-spacing: -0.02em; }
+    .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
+    
+    h1 {
+      font-size: clamp(40px, 8vw, 84px);
+      line-height: 1;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+      text-shadow: 0 0 60px rgba(255,255,255,0.08);
+    }
+
+    h2 { font-size: clamp(24px, 4vw, 42px); margin-bottom: 20px; color: #fff; }
+    p { color: var(--accent-dim); line-height: 1.7; font-size: 16px; margin-bottom: 1.5rem; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+    section { padding: 100px 0; position: relative; }
+
+    /* === PREMIUM BACKGROUND === */
+    #bg-premium {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(100, 100, 120, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(30, 30, 35, 1) 0%, #030305 100%);
+    }
+    
+    /* Animated nebula layers */
+    .nebula {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: nebula-drift 25s ease-in-out infinite;
+    }
+    .nebula:nth-child(1) {
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 60%);
+      top: -300px; right: -200px;
+      animation-delay: 0s;
+    }
+    .nebula:nth-child(2) {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(80, 80, 100, 0.12) 0%, transparent 60%);
+      bottom: 10%; left: -150px;
+      animation-delay: -8s;
+    }
+    .nebula:nth-child(3) {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(200, 200, 210, 0.08) 0%, transparent 60%);
+      top: 40%; right: 20%;
+      animation-delay: -16s;
+    }
+    
+    @keyframes nebula-drift {
+      0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      25% { transform: translate(40px, -30px) scale(1.05) rotate(5deg); }
+      50% { transform: translate(-20px, 40px) scale(0.95) rotate(-3deg); }
+      75% { transform: translate(30px, 20px) scale(1.02) rotate(2deg); }
+    }
+
+    /* Subtle noise texture */
+    .noise-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Finer grid */
+    .grid-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    }
+
+    /* Header with logo */
+    header {
+      position: fixed; top: 0; width: 100%; z-index: 50;
+      padding: 20px 0;
+      transition: all 0.3s ease;
+    }
+    header.scrolled {
+      background: rgba(3, 3, 5, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    nav { display: flex; justify-content: space-between; align-items: center; }
+    
+    /* LOGO STYLES */
+    .logo {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      transition: opacity 0.3s;
+    }
+    .logo:hover { opacity: 0.85; }
+    .logo img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-links a {
+      color: var(--accent-dim); text-decoration: none; margin-left: 32px; font-size: 13px;
+      transition: color 0.3s; font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .nav-links a:hover { color: white; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      padding-top: 80px;
+      padding-bottom: 60px;
+    }
+    .hero-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.25); padding: 8px 18px; border-radius: 100px;
+      margin-bottom: 32px; text-transform: uppercase; letter-spacing: 0.25em;
+      background: rgba(212, 175, 55, 0.05);
+      backdrop-filter: blur(4px);
+    }
+    .hero-sub { max-width: 560px; margin-top: 24px; font-size: 17px; color: var(--accent-dim); }
+
+    .btn-group { display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      padding: 14px 28px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent); color: #000; font-weight: 600;
+    }
+    .btn-primary:hover { background: #fff; box-shadow: 0 0 40px rgba(255,255,255,0.12); }
+    .btn-ghost {
+      background: transparent; color: var(--accent); border: 1px solid rgba(255,255,255,0.15);
+    }
+    .btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.05); }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(20,20,23,0.5) 0%, rgba(10,10,12,0.95) 100%);
+      border: 1px solid var(--border);
+      padding: 32px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-2px); }
+    
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+    
+    @media (max-width: 900px) {
+      .col-4, .col-6, .col-8 { grid-column: span 12; }
+    }
+
+    /* Feature pair - equal height */
+    .feature-pair {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 700px) {
+      .feature-pair { grid-template-columns: 1fr; }
+    }
+    
+    .feature-card {
+      background: linear-gradient(180deg, rgba(20,20,23,0.5) 0%, rgba(10,10,12,0.95) 100%);
+      border: 1px solid var(--border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .feature-card:hover { border-color: rgba(255,255,255,0.15); }
+    
+    .feature-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 12px;
+    }
+    .feature-card h4 {
+      color: #fff;
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .feature-card p {
+      font-size: 14px;
+      color: #888;
+      margin: 0;
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+    }
+    .feature-list li {
+      font-size: 13px;
+      color: #888;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li::before {
+      content: "›";
+      color: var(--gold);
+      margin-right: 10px;
+    }
+
+    .monte-block {
+      background: linear-gradient(180deg, rgba(20,20,23,0.5) 0%, rgba(10,10,12,0.95) 100%);
+      border: 1px solid var(--border);
+      padding: 28px;
+      margin-top: 20px;
+    }
+    .monte-block:hover { border-color: rgba(255,255,255,0.15); }
+
+    /* Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+    }
+    @media (max-width: 900px) {
+      .pipeline { grid-template-columns: 1fr; }
+    }
+    .pipeline-step {
+      position: relative;
+      padding: 28px;
+      background: linear-gradient(180deg, rgba(20,20,23,0.5) 0%, rgba(10,10,12,0.95) 100%);
+      border: 1px solid var(--border);
+    }
+    .pipeline-step::before {
+      content: attr(data-step);
+      position: absolute;
+      top: -12px;
+      left: 24px;
+      background: var(--bg);
+      padding: 4px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+    .pipeline-step h4 {
+      margin: 8px 0 12px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .pipeline-step p {
+      font-size: 14px;
+      color: #888;
+      margin: 0;
+      line-height: 1.6;
+    }
+    .pipeline-arrow {
+      position: absolute;
+      right: -36px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 20px;
+      opacity: 0.3;
+    }
+    @media (max-width: 900px) {
+      .pipeline-arrow { display: none; }
+    }
+
+    /* Comparison table */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .comparison-table th {
+      text-align: left;
+      padding: 16px 20px;
+      color: var(--accent-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--border);
+      font-weight: 400;
+    }
+    .comparison-table td {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      color: #888;
+    }
+    .comparison-table td:first-child {
+      color: var(--accent-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .comparison-table .bulk-win {
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 60px 0; margin-top: 80px; background: rgba(0,0,0,0.4); }
+    .footer-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .footer-logo { height: 28px; width: auto; opacity: 0.7; }
+    .socials a { color: var(--accent-dim); margin-left: 20px; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .socials a:hover { color: #fff; }
+
+    /* Starfield canvas */
+    #starfield {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Premium background layers -->
+  <div id="bg-premium">
+    <div class="nebula"></div>
+    <div class="nebula"></div>
+    <div class="nebula"></div>
+    <div class="grid-overlay"></div>
+    <div class="noise-overlay"></div>
+  </div>
+  <canvas id="starfield"></canvas>
+
+  <header id="navbar">
+    <div class="container">
+      <nav>
+        <!-- LOGO IMAGE -->
+        <a href="#" class="logo">
+          <img src="logo.png" alt="BULK" />
+        </a>
+        <div class="nav-links">
+          <a href="#efficiency">The Gap</a>
+          <a href="#pipeline">How It Works</a>
+          <a href="#engine">Engine</a>
+          <a href="https://docs.bulk.trade/" target="_blank">Docs</a>
+          <a href="https://early.bulk.trade/" style="color:var(--gold)">Launch App</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero-tag">Risk Engine V1.0</div>
+      <h1>One Exchange.<br>Infinite Markets.</h1>
+      <p class="hero-sub">
+        At the heart of Bulk lies a next-generation risk engine. 
+        Designed for solvency, precision, and the capital efficiency 
+        of a centralized exchange, fully on-chain.
+      </p>
+      <div class="btn-group">
+        <a href="#efficiency" class="btn btn-primary">See The Difference</a>
+        <a href="https://x.com/bulktrade" target="_blank" class="btn btn-ghost">Follow Updates</a>
+      </div>
+    </section>
+
+    <!-- EFFICIENCY GAP -->
+    <section id="efficiency" class="container">
+      <span class="section-label">The Problem</span>
+      <h2>The Efficiency Gap</h2>
+      <p>Standard DEXs force a trade-off between safety and capital efficiency. BULK eliminates it.</p>
+      
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Standard DEX</th>
+              <th>BULK Engine</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Collateral Types</td>
+              <td>Stablecoins Only</td>
+              <td class="bulk-win">Unified (LSTs, Yield, LP)</td>
+            </tr>
+            <tr>
+              <td>Liquidation Method</td>
+              <td>Full Position Dump</td>
+              <td class="bulk-win">Partial Quadratic Optimization</td>
+            </tr>
+            <tr>
+              <td>Margin Calculation</td>
+              <td>Static / Fixed</td>
+              <td class="bulk-win">Dynamic (Regime Aware)</td>
+            </tr>
+            <tr>
+              <td>Hedging Benefit</td>
+              <td>None (Isolated)</td>
+              <td class="bulk-win">Correlation Offsets</td>
+            </tr>
+            <tr>
+              <td>Risk of ADL</td>
+              <td>High</td>
+              <td class="bulk-win">Near Zero</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="pipeline" class="container">
+      <span class="section-label">The Process</span>
+      <h2>How It Works</h2>
+      <p class="mono" style="font-size: 13px; color: #666;">The engine runs a multi-stage pipeline to evaluate every position block-by-block.</p>
+      
+      <div class="pipeline">
+        <div class="pipeline-step" data-step="01">
+          <h4>Regime Identification</h4>
+          <p>Markets aren't static. We use a <strong>Markov-like regime switching model</strong> to detect if the market is in a "Low Volatility" or "High Stress" state, adjusting margins dynamically.</p>
+          <span class="pipeline-arrow">→</span>
+        </div>
+        <div class="pipeline-step" data-step="02">
+          <h4>Correlation Matrix</h4>
+          <p>Assets move together. If you are Long SOL and Short ETH, your risk is lower. We model these correlations to offer cheaper margin for hedged portfolios.</p>
+          <span class="pipeline-arrow">→</span>
+        </div>
+        <div class="pipeline-step" data-step="03">
+          <h4>Quadratic Optimization</h4>
+          <p>If liquidation is needed, we solve for the <strong>least impactful</strong> trade combination to restore health, minimizing user PnL damage.</p>
+        </div>
+      </div>
+
+      <div class="monte-block">
+        <div class="feature-label">Monte-Carlo Simulations</div>
+        <h4 style="color: #fff; margin: 0 0 12px; font-size: 18px; font-weight: 500;">Testing Millions of Paths</h4>
+        <p style="color: #888; font-size: 14px; margin: 0; max-width: 700px;">
+          Offline, we run heavy Monte-Carlo simulations evaluating millions of price paths and stress scenarios. These generate K-dimensional risk matrices that feed the live engine.
+        </p>
+      </div>
+
+      <div class="feature-pair">
+        <div class="feature-card">
+          <div class="feature-label">Feature</div>
+          <h4>Exotic Collateral</h4>
+          <p>Because we model intrinsic value, you can use more than just stablecoins.</p>
+          <ul class="feature-list">
+            <li>Staked Assets (BulkSOL)</li>
+            <li>Lending Positions</li>
+            <li>Fixed-Income Tokens</li>
+          </ul>
+        </div>
+        <div class="feature-card">
+          <div class="feature-label">Feature</div>
+          <h4>Execution Impact</h4>
+          <p>Before liquidating, we check the order book depth to ensure the sale won't crash the price further.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENGINE -->
+    <section id="engine" class="container">
+      <span class="section-label">Capabilities</span>
+      <h2>Engine Architecture</h2>
+      
+      <div class="bento-grid">
+        <div class="col-8 card">
+          <span class="mono" style="color:var(--gold); font-size:12px">UNPRECEDENTED FREEDOM</span>
+          <h3 style="margin-top:10px; color: #fff; font-size: 20px;">Rich, Composable Collateral</h3>
+          <p style="max-width: 90%; font-size: 14px;">
+            Most DEXs restrict you to stablecoins. BULK models intrinsic value and correlations between your collateral and your trading portfolio.
+          </p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+            <div style="padding: 12px; background: rgba(0,0,0,0.3); border-left: 2px solid var(--gold);">
+              <div style="font-size: 12px; color: #888;">Staked Assets</div>
+              <div style="font-size: 13px; color: #fff;">BulkSOL with yield</div>
+            </div>
+            <div style="padding: 12px; background: rgba(0,0,0,0.3); border-left: 2px solid var(--gold);">
+              <div style="font-size: 12px; color: #888;">Lending Positions</div>
+              <div style="font-size: 13px; color: #fff;">Kamino, Loopscale</div>
+            </div>
+            <div style="padding: 12px; background: rgba(0,0,0,0.3); border-left: 2px solid var(--gold);">
+              <div style="font-size: 12px; color: #888;">Yield Tokens</div>
+              <div style="font-size: 13px; color: #fff;">Fixed-income positions</div>
+            </div>
+            <div style="padding: 12px; background: rgba(0,0,0,0.3); border-left: 2px solid var(--gold);">
+              <div style="font-size: 12px; color: #888;">Basis Portfolios</div>
+              <div style="font-size: 13px; color: #fff;">Carry trade structures</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-4 card" style="background: linear-gradient(180deg, rgba(212, 175, 55, 0.04) 0%, rgba(10,10,12,0.95) 100%); border-color: rgba(212, 175, 55, 0.15);">
+          <span class="mono" style="color:var(--gold); font-size:12px">FAIR OUTCOMES</span>
+          <h3 style="margin-top:10px; color: #fff; font-size: 20px;">Quadratic Optimization</h3>
+          <p style="font-size: 14px;">
+            When liquidation is necessary, we don't just dump your bag. We run a quadratic optimization algorithm.
+          </p>
+          <div style="margin-top: 20px; padding: 16px; background: rgba(0,0,0,0.4); font-family: 'JetBrains Mono'; font-size: 12px; color: #888; line-height: 1.8;">
+            › Minimize User PnL Damage<br>
+            › Minimize Market Impact<br>
+            › Prevent Cascades
+          </div>
+        </div>
+
+        <div class="col-4 card">
+          <h3 style="color: #fff; font-size: 18px;">No More ADL</h3>
+          <p style="font-size: 14px;">
+            Auto-Deleveraging is a failure of the risk model. By modeling risk precisely, we protect the pool without punishing winning traders.
+          </p>
+        </div>
+
+        <div class="col-8 card">
+          <h3 style="color: #fff; font-size: 18px;">Dual-Layer Architecture</h3>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px;">
+            <div>
+              <strong style="color:var(--gold); display:block; margin-bottom:8px; font-size: 12px; text-transform: uppercase;">Real-Time Layer</strong>
+              <p style="font-size: 14px; margin: 0;">Live computation of liquidation maps, book depth, correlations, and current regime state.</p>
+            </div>
+            <div>
+              <strong style="color:var(--gold); display:block; margin-bottom:8px; font-size: 12px; text-transform: uppercase;">Simulation Layer</strong>
+              <p style="font-size: 14px; margin: 0;">Heavy Monte-Carlo simulations explore millions of price paths to update risk matrices.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING -->
+    <section class="container" style="text-align:center; padding: 120px 0;">
+      <h2 style="font-size: 32px; color: #fff;">"We owe it to users to do better."</h2>
+      <p style="max-width: 560px; margin: 24px auto 0; color: #888;">
+        In an environment where billions (soon trillions) are at risk, safety cannot come at the expense of capital efficiency. Bulk delivers both.
+      </p>
+      <div style="margin-top: 40px;">
+        <a href="https://early.bulk.trade/" class="btn btn-primary" style="padding: 16px 40px;">Trade on Bulk</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-content">
+      <div>
+        <img src="logo.png" alt="BULK" class="footer-logo" />
+        <div class="mono" style="font-size: 12px; color: #555; margin-top: 8px;">© 2026 BULK PROTOCOL</div>
+      </div>
+      <div class="socials">
+        <a href="https://x.com/bulktrade" target="_blank">Twitter / X</a>
+        <a href="https://docs.bulk.trade/" target="_blank">Documentation</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Enhanced starfield with depth
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars = [];
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      initStars();
+    }
+
+    class Star {
+      constructor() {
+        this.reset();
+        this.y = Math.random() * height;
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = -10;
+        this.z = Math.random() * 2 + 0.2;
+        this.size = Math.random() * 1.5;
+        this.opacity = Math.random() * 0.5 + 0.1;
+        this.twinkle = Math.random() * Math.PI * 2;
+      }
+      update() {
+        this.y += this.z * 0.12;
+        this.twinkle += 0.02;
+        if (this.y > height) this.reset();
+      }
+      draw() {
+        const flicker = 0.8 + Math.sin(this.twinkle) * 0.2;
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity * flicker})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * (0.8 + this.z * 0.3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initStars() {
+      stars = [];
+      const count = Math.floor((width * height) / 5000);
+      for(let i = 0; i < count; i++) stars.push(new Star());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      stars.forEach(s => { s.update(); s.draw(); });
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    animate();
+  </script>
+</body>
+</html>
